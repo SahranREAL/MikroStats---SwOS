@@ -926,14 +926,15 @@ function renderMapKpis(devices) {
     if (!r || r.u === null || r.u === undefined) { upLinks++; continue; }
     if (r.u === false) { downLinks++; continue; }
     upLinks++;
-    if (Number.isFinite(r.ratio) && (!busiest || r.ratio > busiest.ratio)) busiest = { link, r };
+    const ratio = (r.c > 0 && Number.isFinite(r.t)) ? r.t / r.c : null;
+    if (ratio !== null && (!busiest || ratio > busiest.ratio)) busiest = { link, r, ratio };
   }
 
   setPair('m-links', upLinks, `/ ${state.links.size}`);
   $('m-links-s').textContent = downLinks > 0 ? `${downLinks} lien(s) down` : 'tous opérationnels';
 
   if (busiest) {
-    setPair('m-top', (Math.min(busiest.r.ratio, 1.5) * 100).toFixed(1), ' %');
+    setPair('m-top', (Math.min(busiest.ratio, 1.5) * 100).toFixed(1), ' %');
     $('m-top-s').textContent = `${deviceName(busiest.link.a.device)} ↔ ${deviceName(busiest.link.b.device)}`;
   } else {
     $('m-top').textContent = '-';
